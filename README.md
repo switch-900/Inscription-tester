@@ -7,7 +7,7 @@ This repo lets you load a build from GitHub Pages into an existing Ordinals HTML
 Receiver used:
 
 ```text
-https://ordinals.com/content/33064f05445f5c4d97d6a70585e70cdabb0b52690e61d611afb2b4091aca614bi0
+https://ordinals.com/r/sat/25483050759410/at/-1/content
 ```
 
 ---
