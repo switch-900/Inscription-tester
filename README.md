@@ -128,6 +128,38 @@ Then commit the output like this:
 
 ---
 
+## Optional website visit analytics
+
+Analytics is disabled by default. Each fork can use its own GoatCounter dashboard; no shared account, API token or analytics code is needed in the app being tested.
+
+1. Create a site at [GoatCounter](https://www.goatcounter.com/) (or use your existing hosted GoatCounter site).
+2. In the root `index.html`, find the following line in the head:
+
+   ```html
+   <meta name="visit-analytics-goatcounter" content="" />
+   ```
+
+3. Set the content to your own GoatCounter site code. For example, if your dashboard is `https://my-build.goatcounter.com`:
+
+   ```html
+   <meta name="visit-analytics-goatcounter" content="my-build" />
+   ```
+
+4. Commit the change, wait for GitHub Pages to publish, then visit your Pages URL. Select **Allow counting** in the analytics preference panel and check your GoatCounter dashboard for the `/launcher` visit. To test, use a normal HTTPS browser session without a tracker blocker or DNT/GPC enabled.
+5. To disable analytics for your entire site, restore the empty content value.
+
+### Privacy and limitations
+
+- Analytics only runs in the top-level HTTPS launcher, never in `build/index.html`, an Ordinals receiver, or the inscription payload.
+- Visitors must opt in. They can turn counting off using the persistent Visit analytics control. Their choice is stored locally per project and provider code, with no tracking cookies added by the integration.
+- The request is restricted to the configured GoatCounter subdomain and a constant `/launcher` label. It omits cookies, referrers, URLs, query parameters and application or wallet data. The provider still receives standard connection metadata such as the visitor's IP address and browser user agent; see [GoatCounter's privacy policy](https://www.goatcounter.com/help/privacy).
+- Global Privacy Control, Do Not Track, browser automation and receiver-reset handoffs are excluded. Analytics failures do not affect launching.
+- The dashboard reports recorded visits, not every visitor or every refresh. Opt-outs, tracking blockers, browser automation, direct visits to the build or receiver, and GoatCounter's session deduplication affect the totals. In automatic tab mode, a new visitor may leave the launcher before choosing to opt in.
+- This feature requires a separate GoatCounter account and does not recover historical GitHub Pages traffic. Keep the provider dashboard private unless you intend to publish your statistics.
+- If you enable analytics, review your privacy notice and applicable requirements for your site. Do not enter a private API key in a public repository.
+
+---
+
 ## Why use this?
 
 - Test before inscribing
