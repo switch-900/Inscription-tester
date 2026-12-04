@@ -128,35 +128,31 @@ Then commit the output like this:
 
 ---
 
-## Optional website visit analytics
+## Optional website visit counter (no signup)
 
-Analytics is disabled by default. Each fork can use its own GoatCounter dashboard; no shared account, API token or analytics code is needed in the app being tested.
+The launcher supports [Hits.sh](https://hits.sh/), a public page-view counter. No account, API key, server or database is required.
 
-1. Create a site at [GoatCounter](https://www.goatcounter.com/) (or use your existing hosted GoatCounter site).
-2. In the root `index.html`, find the following line in the head:
-
-   ```html
-   <meta name="visit-analytics-goatcounter" content="" />
-   ```
-
-3. Set the content to your own GoatCounter site code. For example, if your dashboard is `https://my-build.goatcounter.com`:
+1. In the root `index.html`, find this setting in the head:
 
    ```html
-   <meta name="visit-analytics-goatcounter" content="my-build" />
+   <meta name="visit-counter" content="false" />
    ```
 
-4. Commit the change, wait for GitHub Pages to publish, then visit your Pages URL. Select **Allow counting** in the analytics preference panel and check your GoatCounter dashboard for the `/launcher` visit. To test, use a normal HTTPS browser session without a tracker blocker or DNT/GPC enabled.
-5. To disable analytics for your entire site, restore the empty content value.
+2. Change `false` to `true`, commit and let GitHub Pages publish the change.
+3. Open the HTTPS GitHub Pages launcher and select **Allow counting** in the Visit counter panel.
+4. Open **View public statistics** in the same panel to see daily and total counts. For this repository, the statistics page is [hits.sh/switch-900.github.io/Inscription-tester/](https://hits.sh/switch-900.github.io/Inscription-tester/).
+
+Each fork automatically uses its own GitHub Pages hostname and project path as the counter key. The launcher root, trailing slash and `index.html` use the same key. No configuration other than the enable switch is needed. Set it back to `false` to disable the counter for the entire site.
 
 ### Privacy and limitations
 
-- Analytics only runs in the top-level HTTPS launcher, never in `build/index.html`, an Ordinals receiver, or the inscription payload.
-- Visitors must opt in. They can turn counting off using the persistent Visit analytics control. Their choice is stored locally per project and provider code, with no tracking cookies added by the integration.
-- The request is restricted to the configured GoatCounter subdomain and a constant `/launcher` label. It omits cookies, referrers, URLs, query parameters and application or wallet data. The provider still receives standard connection metadata such as the visitor's IP address and browser user agent; see [GoatCounter's privacy policy](https://www.goatcounter.com/help/privacy).
-- Global Privacy Control, Do Not Track, browser automation and receiver-reset handoffs are excluded. Analytics failures do not affect launching.
-- The dashboard reports recorded visits, not every visitor or every refresh. Opt-outs, tracking blockers, browser automation, direct visits to the build or receiver, and GoatCounter's session deduplication affect the totals. In automatic tab mode, a new visitor may leave the launcher before choosing to opt in.
-- This feature requires a separate GoatCounter account and does not recover historical GitHub Pages traffic. Keep the provider dashboard private unless you intend to publish your statistics.
-- If you enable analytics, review your privacy notice and applicable requirements for your site. Do not enter a private API key in a public repository.
+- Disabled by default; visitors must opt in and can change their choice using the Visit counter control. Preferences are stored locally per project, not in tracking cookies.
+- Only top-level HTTPS launchers on standard `*.github.io` addresses are supported. Custom domains, local previews opened directly, nested build pages and Ordinals receivers are not counted.
+- A credential-free, referrer-free request to the documented Hits.sh SVG endpoint contains only the public hostname and project path. No query parameters, wallet information or build content are sent. The SVG is not rendered and no third-party JavaScript is loaded.
+- [Hits.sh's counter privacy policy](https://hits.sh/privacy/) states that the counter does not collect IP addresses, browser user agents or cookies. The separate statistics website uses Google Analytics.
+- Global Privacy Control, Do Not Track, browser automation and receiver-reset handoffs are excluded. Counting is attempted once per page load and failures do not interrupt launching.
+- The statistics are public and measure recorded page views, not unique visitors. Repeat loads and bots can inflate the total. Opt-outs, blockers, direct receiver visits and automatic tab navigation before consent can reduce it.
+- Counts start with recorded requests; historical GitHub Pages traffic cannot be recovered. The service is external and may change or become unavailable. Review your site's privacy notice and applicable requirements before enabling.
 
 ---
 
