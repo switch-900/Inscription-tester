@@ -6,8 +6,8 @@
 
   <title>Switch-900 Build Launcher</title>
 
-  <!-- Optional: enter your own GoatCounter site code (not a URL or API key). -->
-  <meta name="visit-analytics-goatcounter" content="" />
+  <!-- Optional: true enables a per-site Hits.sh counter; no signup or API key. -->
+  <meta name="visit-counter" content="false" />
 
   <style>
     :root {
@@ -472,11 +472,13 @@
   </div>
 
   <details id="visit-analytics" hidden>
-    <summary id="visit-analytics-summary">Visit analytics</summary>
-    <p>This site offers optional visit counting to understand usage. GoatCounter receives
-      a visit label and standard connection information such as IP address and browser
-      details. No wallet, build content, URL parameters or referrer are sent by this feature.
-      <a href="https://www.goatcounter.com/help/privacy" target="_blank" rel="noopener noreferrer">Provider privacy policy</a>.
+    <summary id="visit-analytics-summary">Visit counter</summary>
+    <p>Optional public page-view counting using Hits.sh. The request identifies only this
+      GitHub Pages site and project. No wallet data, build content, query parameters or
+      referrer are sent by this feature. The provider states its counter does not
+      collect IP addresses, user agents or cookies.
+      <a href="https://hits.sh/privacy/" target="_blank" rel="noopener noreferrer">Privacy policy</a>.
+      <a id="visit-analytics-stats" target="_blank" rel="noopener noreferrer">View public statistics</a>.
     </p>
     <p id="visit-analytics-status" role="status"></p>
     <div class="analytics-actions">
@@ -489,54 +491,51 @@
   <script>
     (function initVisitAnalytics(win, doc) {
   "use strict";
-  const config = doc.querySelector('meta[name="visit-analytics-goatcounter"]');
-  const code = config ? config.content.trim().toLowerCase() : "";
-  // Only a single DNS label is accepted; never an arbitrary URL or script.
-  if (!/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(code) ||
-      win.top !== win.self || win.location.protocol !== "https:") return;
+  const config = doc.querySelector('meta[name="visit-counter"]');
+  if (!config || config.content.trim().toLowerCase() !== "true" ||
+      win.top !== win.self || win.location.protocol !== "https:" || win.location.port) return;
+  const host = win.location.hostname.toLowerCase();
+  if (!/^[a-z0-9-]+\.github\.io$/.test(host)) return;
+  const path = win.location.pathname.replace(/\/index\.html$/, "/").replace(/\/$/, "");
+  if (path && !/^\/[a-zA-Z0-9_.-]+$/.test(path)) return;
   const nav = win.navigator;
   if (nav.globalPrivacyControl === true || ["1", "yes"].includes(nav.doNotTrack) ||
       ["1", "yes"].includes(win.doNotTrack) || nav.webdriver === true) return;
-
   const panel = doc.getElementById("visit-analytics");
   const summary = doc.getElementById("visit-analytics-summary");
   const allow = doc.getElementById("visit-analytics-allow");
   const decline = doc.getElementById("visit-analytics-decline");
   const status = doc.getElementById("visit-analytics-status");
-  if (!panel || !summary || !allow || !decline || !status) return;
-
-  // GitHub Pages projects share an origin, so scope the preference per project.
-  const path = win.location.pathname.replace(/\/index\.html$/, "/").replace(/\/+$/, "") || "/";
-  const key = "visit-analytics:v1:" + code + ":" + path;
+  const stats = doc.getElementById("visit-analytics-stats");
+  if (!panel || !summary || !allow || !decline || !status || !stats) return;
+  const base = "https://hits.sh/" + host + path;
+  stats.href = base + "/";
+  // Separate consent from the previous provider and other projects.
+  const key = "visit-counter:hits:v1:" + host + path;
   let preference = null;
   try {
     const saved = win.localStorage.getItem(key);
     if (saved === "allow" || saved === "decline") preference = saved;
-  } catch (_) { /* Storage may be blocked; consent lasts for this page only. */ }
-
+  } catch (_) {}
   let sent = false;
   function countVisit() {
     if (sent || preference !== "allow" ||
-        /(?:^|[?&])handoff=reset(?:&|$)/.test(win.location.search)) return;
+        new win.URLSearchParams(win.location.search).get("handoff") === "reset") return;
     sent = true;
     try {
-      // A constant page label; no URL, query, referrer, wallet or build data.
-      // No cookies or third-party JavaScript are used by this integration.
-      win.fetch("https://" + code + ".goatcounter.com/count?p=%2Flauncher", {
-        method: "GET",
-        mode: "no-cors",
-        credentials: "omit",
-        referrerPolicy: "no-referrer",
-        cache: "no-store",
-        keepalive: true
+      // Request the documented badge endpoint without rendering or executing its SVG.
+      win.fetch(base + ".svg", {
+        method: "GET", mode: "no-cors", credentials: "omit",
+        referrerPolicy: "no-referrer", cache: "no-store",
+        keepalive: true, redirect: "error"
       }).catch(function () {});
-    } catch (_) { /* Analytics must never prevent a build from launching. */ }
+    } catch (_) { /* Counting must never interrupt the launcher. */ }
   }
   function render() {
-    summary.textContent = "Visit analytics" + (preference === "allow" ? ": on" :
+    summary.textContent = "Visit counter" + (preference === "allow" ? ": on" :
       preference === "decline" ? ": off" : "");
     status.textContent = preference === "allow" ? "You have allowed visit counting. You can turn it off at any time." :
-      preference === "decline" ? "Visit counting is off." : "No analytics request is sent until you allow it.";
+      preference === "decline" ? "Visit counting is off." : "No counter request is sent until you allow it.";
   }
   function choose(value) {
     preference = value;
