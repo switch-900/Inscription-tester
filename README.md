@@ -128,6 +128,34 @@ Then commit the output like this:
 
 ---
 
+## Optional website visit counter (no signup)
+
+The launcher supports [Hits.sh](https://hits.sh/), a public page-view counter. No account, API key, server or database is required.
+
+1. In the root `index.html`, find this setting in the head:
+
+   ```html
+   <meta name="visit-counter" content="false" />
+   ```
+
+2. Change `false` to `true`, commit and let GitHub Pages publish the change.
+3. Open the HTTPS GitHub Pages launcher and select **Allow counting** in the Visit counter panel.
+4. Open **View public statistics** in the same panel to see daily and total counts. For this repository, the statistics page is [hits.sh/switch-900.github.io/Inscription-tester/](https://hits.sh/switch-900.github.io/Inscription-tester/).
+
+Each fork automatically uses its own GitHub Pages hostname and project path as the counter key. The launcher root, trailing slash and `index.html` use the same key. No configuration other than the enable switch is needed. Set it back to `false` to disable the counter for the entire site.
+
+### Privacy and limitations
+
+- Disabled by default; visitors must opt in and can change their choice using the Visit counter control. Preferences are stored locally per project, not in tracking cookies.
+- Only top-level HTTPS launchers on standard `*.github.io` addresses are supported. Custom domains, local previews opened directly, nested build pages and Ordinals receivers are not counted.
+- A credential-free, referrer-free request to the documented Hits.sh SVG endpoint contains only the public hostname and project path. No query parameters, wallet information or build content are sent. The SVG is not rendered and no third-party JavaScript is loaded.
+- [Hits.sh's counter privacy policy](https://hits.sh/privacy/) states that the counter does not collect IP addresses, browser user agents or cookies. The separate statistics website uses Google Analytics.
+- Global Privacy Control, Do Not Track, browser automation and receiver-reset handoffs are excluded. Counting is attempted once per page load and failures do not interrupt launching.
+- The statistics are public and measure recorded page views, not unique visitors. Repeat loads and bots can inflate the total. Opt-outs, blockers, direct receiver visits and automatic tab navigation before consent can reduce it.
+- Counts start with recorded requests; historical GitHub Pages traffic cannot be recovered. The service is external and may change or become unavailable. Review your site's privacy notice and applicable requirements before enabling.
+
+---
+
 ## Why use this?
 
 - Test before inscribing

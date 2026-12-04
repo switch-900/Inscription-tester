@@ -6,6 +6,9 @@
 
   <title>Switch-900 Build Launcher</title>
 
+  <!-- Optional: true enables a per-site Hits.sh counter; no signup or API key. -->
+  <meta name="visit-counter" content="false" />
+
   <style>
     :root {
       color-scheme: dark;
@@ -341,6 +344,40 @@
         display: none;
       }
     }
+    /* Optional analytics preference; separate from the running build and HUD. */
+    #visit-analytics[hidden] { display: none; }
+    #visit-analytics {
+      position: fixed;
+      top: max(10px, env(safe-area-inset-top));
+      right: max(10px, env(safe-area-inset-right));
+      z-index: 2147483601;
+      width: max-content;
+      max-width: min(340px, calc(100vw - 24px));
+      max-height: 75vh;
+      overflow: auto;
+      padding: 10px 12px;
+      border: 1px solid #777;
+      border-radius: 14px;
+      background: #161616;
+      color: #fff;
+      font-size: 13px;
+      line-height: 1.45;
+      box-shadow: 0 4px 20px #0008;
+    }
+    #visit-analytics summary { cursor: pointer; padding: 5px 0; }
+    #visit-analytics p { font-size: 13px; margin: 8px 0; color: #ddd; }
+    #visit-analytics a { color: #fff; text-decoration: underline; }
+    #visit-analytics .analytics-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    #visit-analytics button {
+      flex: 1 1 110px;
+      min-height: 44px;
+      padding: 8px;
+      border: 1px solid #aaa;
+      background: #303030;
+      color: #fff;
+      font-size: 13px;
+    }
+    #visit-analytics :focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
   </style>
 </head>
 
@@ -433,6 +470,88 @@
       <button class="secondary" data-act="close">Close</button>
     </div>
   </div>
+
+  <details id="visit-analytics" hidden>
+    <summary id="visit-analytics-summary">Visit counter</summary>
+    <p>Optional public page-view counting using Hits.sh. The request identifies only this
+      GitHub Pages site and project. No wallet data, build content, query parameters or
+      referrer are sent by this feature. The provider states its counter does not
+      collect IP addresses, user agents or cookies.
+      <a href="https://hits.sh/privacy/" target="_blank" rel="noopener noreferrer">Privacy policy</a>.
+      <a id="visit-analytics-stats" target="_blank" rel="noopener noreferrer">View public statistics</a>.
+    </p>
+    <p id="visit-analytics-status" role="status"></p>
+    <div class="analytics-actions">
+      <button id="visit-analytics-allow" type="button">Allow counting</button>
+      <button id="visit-analytics-decline" type="button">No thanks / turn off</button>
+    </div>
+    <p>Your choice is remembered in this browser if storage is available. You can change it here later.</p>
+  </details>
+
+  <script>
+    (function initVisitAnalytics(win, doc) {
+  "use strict";
+  const config = doc.querySelector('meta[name="visit-counter"]');
+  if (!config || config.content.trim().toLowerCase() !== "true" ||
+      win.top !== win.self || win.location.protocol !== "https:" || win.location.port) return;
+  const host = win.location.hostname.toLowerCase();
+  if (!/^[a-z0-9-]+\.github\.io$/.test(host)) return;
+  const path = win.location.pathname.replace(/\/index\.html$/, "/").replace(/\/$/, "");
+  if (path && !/^\/[a-zA-Z0-9_.-]+$/.test(path)) return;
+  const nav = win.navigator;
+  if (nav.globalPrivacyControl === true || ["1", "yes"].includes(nav.doNotTrack) ||
+      ["1", "yes"].includes(win.doNotTrack) || nav.webdriver === true) return;
+  const panel = doc.getElementById("visit-analytics");
+  const summary = doc.getElementById("visit-analytics-summary");
+  const allow = doc.getElementById("visit-analytics-allow");
+  const decline = doc.getElementById("visit-analytics-decline");
+  const status = doc.getElementById("visit-analytics-status");
+  const stats = doc.getElementById("visit-analytics-stats");
+  if (!panel || !summary || !allow || !decline || !status || !stats) return;
+  const base = "https://hits.sh/" + host + path;
+  stats.href = base + "/";
+  // Separate consent from the previous provider and other projects.
+  const key = "visit-counter:hits:v1:" + host + path;
+  let preference = null;
+  try {
+    const saved = win.localStorage.getItem(key);
+    if (saved === "allow" || saved === "decline") preference = saved;
+  } catch (_) {}
+  let sent = false;
+  function countVisit() {
+    if (sent || preference !== "allow" ||
+        new win.URLSearchParams(win.location.search).get("handoff") === "reset") return;
+    sent = true;
+    try {
+      // Request the documented badge endpoint without rendering or executing its SVG.
+      win.fetch(base + ".svg", {
+        method: "GET", mode: "no-cors", credentials: "omit",
+        referrerPolicy: "no-referrer", cache: "no-store",
+        keepalive: true, redirect: "error"
+      }).catch(function () {});
+    } catch (_) { /* Counting must never interrupt the launcher. */ }
+  }
+  function render() {
+    summary.textContent = "Visit counter" + (preference === "allow" ? ": on" :
+      preference === "decline" ? ": off" : "");
+    status.textContent = preference === "allow" ? "You have allowed visit counting. You can turn it off at any time." :
+      preference === "decline" ? "Visit counting is off." : "No counter request is sent until you allow it.";
+  }
+  function choose(value) {
+    preference = value;
+    try { win.localStorage.setItem(key, value); } catch (_) {}
+    render();
+    panel.open = false;
+    countVisit();
+  }
+  allow.addEventListener("click", function () { choose("allow"); });
+  decline.addEventListener("click", function () { choose("decline"); });
+  render();
+  panel.hidden = false;
+  panel.open = preference === null;
+  countVisit();
+})(window, document);
+  </script>
 
   <script>
     (function () {
